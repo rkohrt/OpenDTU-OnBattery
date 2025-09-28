@@ -36,6 +36,9 @@ void Controller::init(Scheduler& scheduler)
     _loopTask.setIterations(TASK_FOREVER);
     _loopTask.enable();
 
+    scheduler.addTask(_outputToggleTask);
+    _outputToggleTask.setCallback(std::bind(&Controller::_toggleOutput, this, false));
+
     updateSettings();
 }
 
@@ -46,8 +49,8 @@ void Controller::enableOutput()
     _setProduction(true);
     _oOutputEnabled = true;
 
-    if (_huaweiPower <= GPIO_NUM_NC) { return; }
-    digitalWrite(_huaweiPower, 0);
+    // if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    // digitalWrite(_huaweiPower, 0);
 }
 
 void Controller::disableOutput()
@@ -57,8 +60,8 @@ void Controller::disableOutput()
     _setProduction(false);
     _oOutputEnabled = false;
 
-    if (_huaweiPower <= GPIO_NUM_NC) { return; }
-    digitalWrite(_huaweiPower, 1);
+    // if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    // digitalWrite(_huaweiPower, 1);
 }
 
 void Controller::updateSettings()
@@ -103,6 +106,29 @@ void Controller::updateSettings()
     }
 
     DTU_LOGI("Hardware Interface initialized successfully");
+}
+
+void Controller::_toggleOutput(bool manual)
+{
+    if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    if (!manual)
+    {
+        DTU_LOGI("Toggle Off");
+        digitalWrite(_huaweiPower, 0);
+        _outputToggleTask.disable();
+        return;
+    }
+    else
+    {
+        if (_outputToggleTask.isEnabled())
+        {
+            return;
+        }
+    }
+    DTU_LOGI("Toggle On");
+    digitalWrite(_huaweiPower, 1);
+    _outputToggleTask.setIterations(1);
+    _outputToggleTask.enableDelayed(5 * TASK_SECOND);
 }
 
 void Controller::loop()

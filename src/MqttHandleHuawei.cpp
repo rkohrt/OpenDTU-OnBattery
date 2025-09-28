@@ -254,5 +254,10 @@ void MqttHandleHuaweiClass::onMqttMessage(Topic enumTopic,
             _mqttCallbacks.push_back(std::bind(&Controller::setFan, &HuaweiCan, online, fullSpeed));
             break;
         }
+        case Topic::ToggleAcInput:
+        {
+             _mqttCallbacks.push_back(std::bind(&Controller::toggleAcInput, &HuaweiCan));
+             break;
+        }
     }
 }

@@ -31,11 +31,12 @@ private:
         Mode,
         Production,
         FanOnlineFullSpeed,
-        FanOfflineFullSpeed
+        FanOfflineFullSpeed,
+        ToggleAcInput
     };
 
     static constexpr frozen::string _cmdtopic = "huawei/cmd/";
-    static constexpr frozen::map<frozen::string, Topic, 9> _subscriptions = {
+    static constexpr frozen::map<frozen::string, Topic, 10> _subscriptions = {
         { "limit_online_voltage",   Topic::LimitOnlineVoltage },
         { "limit_online_current",   Topic::LimitOnlineCurrent },
         { "limit_offline_voltage",  Topic::LimitOfflineVoltage },
@@ -45,6 +46,7 @@ private:
         { "production",             Topic::Production },
         { "fan_online_full_speed",  Topic::FanOnlineFullSpeed },
         { "fan_offline_full_speed", Topic::FanOfflineFullSpeed },
+        { "toggle_ac_input",        Topic::ToggleAcInput },
     };
 
     void onMqttMessage(Topic enumTopic,

@@ -31,6 +31,7 @@ public:
 
     bool getAutoPowerStatus() const { return _autoPowerEnabled; };
     uint8_t getMode() const { return _mode; };
+    void toggleAcInput() { _toggleOutput(true); };
 
     // determined through trial and error (voltage limits, R4850G2)
     // and some educated guessing (current limits, no R4875 at hand)
@@ -49,6 +50,7 @@ private:
     void loop();
     void _setParameter(float val, HardwareInterface::Setting setting, bool pollFeedback = false);
     void _setProduction(bool enable);
+    void _toggleOutput(bool manual = false);
 
     // these control the pin named "power", which in turn is supposed to control
     // a relay (or similar) to enable or disable the PSU using it's slot detect
@@ -92,6 +94,7 @@ private:
     }
 
     Task _loopTask;
+    Task _outputToggleTask;
     std::unique_ptr<HardwareInterface> _upHardwareInterface;
 
     std::mutex _mutex;
