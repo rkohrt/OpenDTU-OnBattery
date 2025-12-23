@@ -260,39 +260,69 @@ bool HardwareInterface::readRectifierState(can_message_t const& msg) const
     float value = static_cast<float>(msg.value)/divisor;
     switch (label) {
         case DataPointLabel::InputPower:
+        {
             _upData->add<DataPointLabel::InputPower>(value);
+            auto age = millis() - _lastInputPowerMillis;
+            _lastInputPowerMillis = millis();
+            value = _upData->get<DataPointLabel::InputEnergy>().value_or(0.0f) + value*age/1000.0f;
+            _upData->add<DataPointLabel::InputEnergy>(value);
             break;
+        }
         case DataPointLabel::InputFrequency:
+        {
             _upData->add<DataPointLabel::InputFrequency>(value);
             break;
+        }
         case DataPointLabel::InputCurrent:
+        {
             _upData->add<DataPointLabel::InputCurrent>(value);
             break;
+        }
         case DataPointLabel::OutputPower:
+        {
             _upData->add<DataPointLabel::OutputPower>(value);
+            auto age = millis() - _lastOutputPowerMillis;
+            _lastOutputPowerMillis = millis();
+            value = _upData->get<DataPointLabel::OutputEnergy>().value_or(0.0f) + value*age/1000.0f;
+            _upData->add<DataPointLabel::OutputEnergy>(value);
             break;
+        }
         case DataPointLabel::Efficiency:
+        {
             value *= 100;
             _upData->add<DataPointLabel::Efficiency>(value);
             break;
+        }
         case DataPointLabel::OutputVoltage:
+        {
             _upData->add<DataPointLabel::OutputVoltage>(value);
             break;
+        }
         case DataPointLabel::OutputCurrentMax:
+        {
             _upData->add<DataPointLabel::OutputCurrentMax>(value);
             break;
+        }
         case DataPointLabel::InputVoltage:
+        {
             _upData->add<DataPointLabel::InputVoltage>(value);
             break;
+        }
         case DataPointLabel::OutputTemperature:
+        {
             _upData->add<DataPointLabel::OutputTemperature>(value);
             break;
+        }
         case DataPointLabel::InputTemperature:
+        {
             _upData->add<DataPointLabel::InputTemperature>(value);
             break;
+        }
         case DataPointLabel::OutputCurrent:
+        {
             _upData->add<DataPointLabel::OutputCurrent>(value);
             break;
+        }
         default:
             uint8_t rawLabel = static_cast<uint8_t>(label);
             // 0x0E/0x0A seems to be a static label/value pair, so we don't print it

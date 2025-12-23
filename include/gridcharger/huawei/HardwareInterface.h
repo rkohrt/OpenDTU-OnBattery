@@ -85,6 +85,8 @@ private:
     float _maxCurrentMultiplier = 0; // device-specific, must be fetched first
 
     uint32_t _lastRequestMillis = 0;
+    mutable uint32_t _lastInputPowerMillis = 0;
+    mutable uint32_t _lastOutputPowerMillis = 0;
 
     bool readBoardProperties(can_message_t const& msg);
 

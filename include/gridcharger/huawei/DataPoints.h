@@ -28,6 +28,8 @@ enum class DataPointLabel : uint8_t {
     FanOfflineFullSpeed,
     InputCurrentLimit,
     Mode,
+    InputEnergy,
+    OutputEnergy,
 
     // rectifier state message
     InputPower = 0x70,
@@ -70,9 +72,11 @@ LABEL_TRAIT(FanOfflineFullSpeed,bool,        "");
 LABEL_TRAIT(InputCurrentLimit,  float,       "A");
 LABEL_TRAIT(Mode,               uint8_t,     "");
 LABEL_TRAIT(InputPower,         float,       "W");
+LABEL_TRAIT(InputEnergy,        float,       "Ws");
 LABEL_TRAIT(InputFrequency,     float,       "Hz");
 LABEL_TRAIT(InputCurrent,       float,       "A");
 LABEL_TRAIT(OutputPower,        float,       "W");
+LABEL_TRAIT(OutputEnergy,       float,       "Ws");
 LABEL_TRAIT(Efficiency,         float,       "%");
 LABEL_TRAIT(OutputVoltage,      float,       "V");
 LABEL_TRAIT(OutputCurrentMax,   float,       "A");
