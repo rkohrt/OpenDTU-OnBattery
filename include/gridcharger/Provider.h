@@ -2,6 +2,7 @@
 #pragma once
 
 #include <gridcharger/Stats.h>
+#include <TaskSchedulerDeclarations.h>
 
 namespace GridChargers {
 
@@ -11,6 +12,7 @@ public:
     virtual bool init() = 0;
     virtual void deinit() = 0;
     virtual void loop() = 0;
+    virtual void schedule(Scheduler&) {};
 
     virtual std::shared_ptr<Stats> getStats() const = 0;
     virtual bool getAutoPowerStatus() const = 0;

@@ -8,6 +8,7 @@
 #include <gridcharger/huawei/HardwareInterface.h>
 #include <gridcharger/huawei/DataPoints.h>
 #include <gridcharger/huawei/Stats.h>
+#include <TaskSchedulerDeclarations.h>
 #include <espMqttClient.h>
 #include <frozen/map.h>
 #include <frozen/string.h>
@@ -28,9 +29,11 @@ public:
     bool init() final;
     void deinit() final;
     void loop() final;
+    void schedule(Scheduler&) final;
 
     std::shared_ptr<::GridChargers::Stats> getStats() const final { return _stats; }
     bool getAutoPowerStatus() const final { return _autoPowerEnabled; };
+    void toggleAcInput() { _toggleOutput(true); };
 
     void setProduction(bool enable);
     void setParameter(float val, HardwareInterface::Setting setting);
@@ -51,6 +54,7 @@ public:
 private:
     void _setParameter(float val, HardwareInterface::Setting setting, bool pollFeedback = false);
     void _setProduction(bool enable) const;
+    void _toggleOutput(bool manualViaMqtt);
 
     void setFan(bool online, bool fullSpeed);
     void setMode(uint8_t mode);
@@ -62,7 +66,7 @@ private:
     void disableOutput();
     gpio_num_t _huaweiPower;
 
-    Task _loopTask;
+    Task _outputToggleTask;
     std::unique_ptr<HardwareInterface> _upHardwareInterface;
 
     std::mutex _mutex;
@@ -90,14 +94,15 @@ private:
         Mode,
         Production,
         FanOnlineFullSpeed,
-        FanOfflineFullSpeed
+        FanOfflineFullSpeed,
+        ToggleAcInput
     };
 
     void subscribeTopics();
     static void unsubscribeTopics();
 
     static constexpr frozen::string _cmdtopic = "huawei/cmd/";
-    static constexpr frozen::map<frozen::string, Topic, 9> _subscriptions = {
+    static constexpr frozen::map<frozen::string, Topic, 10> _subscriptions = {
         { "limit_online_voltage",   Topic::LimitOnlineVoltage },
         { "limit_online_current",   Topic::LimitOnlineCurrent },
         { "limit_offline_voltage",  Topic::LimitOfflineVoltage },
@@ -107,6 +112,7 @@ private:
         { "production",             Topic::Production },
         { "fan_online_full_speed",  Topic::FanOnlineFullSpeed },
         { "fan_offline_full_speed", Topic::FanOfflineFullSpeed },
+        { "toggle_ac_input",        Topic::ToggleAcInput },
     };
 
     void onMqttMessage(Topic enumTopic,

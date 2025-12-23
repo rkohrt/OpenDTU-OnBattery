@@ -82,6 +82,12 @@ void Provider::deinit()
     unsubscribeTopics();
 }
 
+void Provider::schedule(Scheduler& scheduler)
+{
+    scheduler.addTask(_outputToggleTask);
+    _outputToggleTask.setCallback(std::bind(&Provider::_toggleOutput, this, false));
+}
+
 void Provider::enableOutput()
 {
     if (_oOutputEnabled.value_or(false)) { return; }
@@ -89,8 +95,8 @@ void Provider::enableOutput()
     _setProduction(true);
     _oOutputEnabled = true;
 
-    if (_huaweiPower <= GPIO_NUM_NC) { return; }
-    digitalWrite(_huaweiPower, 0);
+    // if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    // digitalWrite(_huaweiPower, 0);
 }
 
 void Provider::disableOutput()
@@ -100,8 +106,8 @@ void Provider::disableOutput()
     _setProduction(false);
     _oOutputEnabled = false;
 
-    if (_huaweiPower <= GPIO_NUM_NC) { return; }
-    digitalWrite(_huaweiPower, 1);
+    // if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    // digitalWrite(_huaweiPower, 1);
 }
 
 void Provider::subscribeTopics()
@@ -372,6 +378,29 @@ void Provider::_setParameter(float val, HardwareInterface::Setting setting, bool
     _upHardwareInterface->setParameter(setting, val, pollFeedback);
 }
 
+void Provider::_toggleOutput(bool manualViaMqtt)
+{
+    if (_huaweiPower <= GPIO_NUM_NC) { return; }
+    if (!manualViaMqtt)
+    {
+        DTU_LOGI("Toggle Off");
+        digitalWrite(_huaweiPower, 0);
+        _outputToggleTask.disable();
+        return;
+    }
+    else
+    {
+        if (_outputToggleTask.isEnabled())
+        {
+            return;
+        }
+    }
+    DTU_LOGI("Toggle On");
+    digitalWrite(_huaweiPower, 1);
+    _outputToggleTask.setIterations(1);
+    _outputToggleTask.enableDelayed(5 * TASK_SECOND);
+}
+
 void Provider::setMode(uint8_t mode) {
     std::lock_guard<std::mutex> lock(_mutex);
 
@@ -506,6 +535,11 @@ void Provider::onMqttMessage(Topic enumTopic,
             bool online = (Topic::FanOnlineFullSpeed == enumTopic);
             bool fullSpeed = payload_val > 0;
             setFan(online, fullSpeed);
+            break;
+        }
+        case Topic::ToggleAcInput:
+        {
+            toggleAcInput();
             break;
         }
     }

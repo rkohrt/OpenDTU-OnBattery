@@ -24,6 +24,10 @@ void Controller::init(Scheduler& scheduler)
     _loopTask.enable();
 
     this->updateSettings();
+    if (_upProvider)
+    {
+        _upProvider->schedule(scheduler);
+    }
 }
 
 void Controller::updateSettings()
